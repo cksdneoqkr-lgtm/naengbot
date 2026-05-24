@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: kakao
+    description: Kakao chatbot webhook operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,25 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /kakao/webhook:
+    post:
+      operationId: kakaoWebhook
+      tags: [kakao]
+      summary: Kakao chatbot webhook
+      description: Receives messages from Kakao chatbot and returns a response
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KakaoWebhookRequest"
+      responses:
+        "200":
+          description: Kakao chatbot response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KakaoWebhookResponse"
 components:
   schemas:
     HealthStatus:
@@ -34,3 +55,111 @@ components:
       required:
         - status
 
+    KakaoUserRequest:
+      type: object
+      properties:
+        utterance:
+          type: string
+          description: 사용자가 입력한 발화문
+        user:
+          type: object
+          properties:
+            id:
+              type: string
+            type:
+              type: string
+            properties:
+              type: object
+              additionalProperties: true
+          required:
+            - id
+            - type
+      required:
+        - utterance
+        - user
+
+    KakaoWebhookRequest:
+      type: object
+      properties:
+        intent:
+          type: object
+          properties:
+            id:
+              type: string
+            name:
+              type: string
+          required:
+            - id
+            - name
+        userRequest:
+          $ref: "#/components/schemas/KakaoUserRequest"
+        bot:
+          type: object
+          properties:
+            id:
+              type: string
+            name:
+              type: string
+          required:
+            - id
+            - name
+        action:
+          type: object
+          properties:
+            id:
+              type: string
+            name:
+              type: string
+            params:
+              type: object
+              additionalProperties: true
+            detailParams:
+              type: object
+              additionalProperties: true
+            clientExtra:
+              type: object
+              additionalProperties: true
+          required:
+            - id
+            - name
+            - params
+      required:
+        - intent
+        - userRequest
+        - bot
+        - action
+
+    KakaoSimpleText:
+      type: object
+      properties:
+        text:
+          type: string
+      required:
+        - text
+
+    KakaoOutputItem:
+      type: object
+      properties:
+        simpleText:
+          $ref: "#/components/schemas/KakaoSimpleText"
+      required:
+        - simpleText
+
+    KakaoWebhookResponse:
+      type: object
+      properties:
+        version:
+          type: string
+          example: "2.0"
+        template:
+          type: object
+          properties:
+            outputs:
+              type: array
+              items:
+                $ref: "#/components/schemas/KakaoOutputItem"
+          required:
+            - outputs
+      required:
+        - version
+        - template
