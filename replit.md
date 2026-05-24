@@ -1,15 +1,15 @@
-# [Project name]
+# Node.js API Server (pnpm Monorepo)
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Express 5 + TypeScript + PostgreSQL 기반의 REST API 서버 모노레포입니다.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- `pnpm --filter @workspace/api-server run dev` — API 서버 실행 (포트 5000)
+- `pnpm run typecheck` — 전체 타입 검사
+- `pnpm run build` — 타입 검사 + 전체 빌드
+- `pnpm --filter @workspace/api-spec run codegen` — OpenAPI 스펙으로부터 React Query 훅 및 Zod 스키마 재생성
+- `pnpm --filter @workspace/db run push` — DB 스키마 반영 (개발 전용)
+- 필수 환경변수: `DATABASE_URL` — PostgreSQL 연결 문자열, `SESSION_SECRET` — 세션 시크릿
 
 ## Stack
 
@@ -22,15 +22,23 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- API 서버 소스: `artifacts/api-server/src/`
+- 라우터: `artifacts/api-server/src/routes/`
+- DB 스키마: `lib/db/src/schema/index.ts` (소스 오브 트루스)
+- OpenAPI 스펙: `lib/api-spec/openapi.yaml` (소스 오브 트루스)
+- 자동생성 React Query 훅: `lib/api-client-react/src/generated/`
+- 자동생성 Zod 스키마: `lib/api-zod/src/generated/`
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- OpenAPI 우선 설계: 스펙을 먼저 작성하고 훅·스키마를 코드젠으로 생성
+- 로깅은 `console.log` 대신 pino 사용 (라우트 핸들러: `req.log`, 나머지: `logger`)
+- 모노레포에서 `lib/*`은 복합(composite) TS 패키지, `artifacts/*`은 리프 패키지
+- Drizzle 테이블, insertSchema, 타입을 같은 파일에 정의
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+Express 기반 REST API 서버. `/api/healthz` 헬스체크 엔드포인트 제공.
 
 ## User preferences
 
@@ -38,7 +46,10 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- `pnpm run dev`를 루트에서 실행하지 말 것 — 개별 워크스페이스 필터로 실행할 것
+- OpenAPI 스펙 수정 후 반드시 codegen 재실행
+- `lib/*` 타입 변경 후 `pnpm run typecheck:libs` 먼저 실행
+- `.env` 파일은 절대 커밋하지 말 것
 
 ## Pointers
 
